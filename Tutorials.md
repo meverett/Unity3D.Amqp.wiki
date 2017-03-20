@@ -1,0 +1,1 @@
+If you are new to AMQP or RabbitMQ you might consider familiarizing yourself with the concepts by visiting the [Resources](#resources) section.
