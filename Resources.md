@@ -1,5 +1,3 @@
-## AMQP & RabbitMQ Resources
-
 If you are new to AMQP or RabbitMQ here is a list of resources you can use to familiarize yourself with the technologies.
 
 * [Official AMQP website](https://www.amqp.org/)
