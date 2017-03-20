@@ -1,4 +1,5 @@
 * [[Home]]
 * [[Resources]]
 * [[Tutorials]]
+  * [[Quick Start]]
   * [[Controlling Objects in Unity with AMQP]]
