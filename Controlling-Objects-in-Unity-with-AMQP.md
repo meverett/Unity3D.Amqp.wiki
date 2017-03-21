@@ -86,7 +86,7 @@ Assuming you are using the defaults of this tutorial then browse to the **Exchan
 
 **Note:** If you are using a routing key in the Unity scene (default **amqpdemo.objects**), make sure you also include the same routing key when publishing messages.
 
-In the **Payload** field, enter a JSON message to update the object. Let's start with just Y Rotation for now. The message is as follows:
+In the **Payload** field, enter a JSON message to update the object. Let's start with just Y rotation for now. The message is as follows:
 
 ```json
 { "rotY":45 }
