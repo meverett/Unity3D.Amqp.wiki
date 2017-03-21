@@ -28,7 +28,7 @@ From Unity's file menu, select: **AMQP → Configuration**
 
 ![AMQP configuration editor](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/amqp-client-demo-3.png)
 
-This tutorial will assume you have the default install of RabbitMQ server installed on your localhost with the default guest/guest admin user installed.
+This tutorial will assume you have the default install of RabbitMQ server installed on your localhost with the default guest/guest admin user.
 
 The first time opening the AMQP Configuration window should create the **AmqpConfiguration.json** file in the **/Assets/Resources** folder of your project. To be safe you can press the **Save** button.
 
