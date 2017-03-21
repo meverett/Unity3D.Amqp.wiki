@@ -36,7 +36,7 @@ Now in the scene locate the **AmqpClient** object and script and select it in th
 
 Make sure that in the **Connection** drop down in Unity's inspector that the AMQP connection that you would like to use is selected.
 
-### Configuring the Object for Control
+## Configuring the Object for Control
 
 Locate the **Cube** in the scene and select it. Locate the **AmqpObjectController** script. This script is an example script that shows how to listen for incoming messages on a particular AMQP exchange and to apply the `Position`, `Rotation`, and `Scale` values received in the messages to the Cube's transform.
 
@@ -56,7 +56,7 @@ Here is a brief explanation of the script's inspector properties:
 
 You should open up the **AmqpObjectController.cs** script and familiarize yourself with how it works to see how you can expand upon this technique.
 
-### Understanding the Message Format
+## Understanding the Message Format
 
 In this example we will be using a custom JSON message structure that is expected by the **AmqpObjectController** script. 
 
@@ -67,3 +67,57 @@ In this example we will be using a custom JSON message structure that is expecte
 ```
 
 **Note:** Since AMQP does not specify anything about the message's body/content itself, you could use whatever message format you would like (binary, ASCII, etc.), however you will need to implement a custom parser in the Unity script that will be receiving and making use of the message.
+
+All properties in the JSON message are optional; you can just include the ones you need. The `id` property is meant to match the `AmqpObjectController.IdFilter` property. By making the ID values match it is possible to have many instances of **AmqpObjectController** in the scene each only listening for their own messages. This would be more efficiently achieved using routing keys and avoiding the `IdFilter` property entirely, but for this example it is kept simple.
+
+## Playing the Scene & Updating the Cube
+
+Once everything is configured play the scene in Unity. Watch the debug console for useful output about whether or not the **AmqpClient** has successfully connected to the AMQP server and subscribed to listen for messages.
+
+![connect to host](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/connect-to-host.png)
+
+Once you have successfully established a connection to the server you can now send messages to the exchange to control the object. There are many ways to publish messages to the AMQP server, but if you are using RabbitMQ, one simple way is to publish a message directly from [RabbitMQ's management interface](https://www.rabbitmq.com/management.html). If you have installed RabbitMQ locally and the management plugin is enabled then you can access it using: [[http://localhost:15672]]. 
+
+Assuming you are using the defaults of this tutorial then browse to the **Exchanges** section and select **amq.topic**. To publish a message using the management interface, scroll down to the **Publish message** section.
+
+![connect to host](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/publish-message-1.png)
+
+**Note:** If you are using a routing key in the Unity scene (default **amqpdemo.objects**), make sure you also include the same routing key when publishing messages.
+
+In the **Payload** field, enter a JSON message to update the object. Let's start with just Y Rotation for now. The message is as follows:
+
+```json
+{ "rotY":45 }
+```
+
+Once you have entered the routing key and payload, press the **Publish message** button. If the message was successfully routed you will see a green confirmation. If it was not successfully routed you will see a different color.
+
+![connect to host](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/publish-message-2.png)
+
+If your message was successfully published then go back to the Unity scene and check to see that the Cube received the update.
+
+![updating the cube](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/message-received-1.png)
+
+The Cube in your scene should now have its Y rotation value set to 45. You may want to enable the **Debug Log Messages** option on the **AmqpObjectController** script to aid in verifying that messages are being received.
+
+If everything has worked correctly, congratulations, you are now controlling Unity from AMQP messages!
+
+## Going Further
+
+If you would like to try a message that updates all properties, try using the following message:
+
+```json
+{ "posX": -2, "posY":1, "posZ": -1, "rotX":15, "rotY":45, "rotZ":35, "sclX":0.5, "sclY":1.5, "sclZ":1.75 }
+```
+
+You should see all of the matching properties of the Cube updated in Unity:
+
+![updating the cube](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/message-received-2.png)
+
+You can also try setting the **Id Filter** property and setting a matching `id` property in the JSON message:
+
+```json
+{ "id":"myObject1", "posX": 2, "posY":-1, "posZ": 1 }
+```
+
+In Unity, set the **Id Filter** property of the **AmqpObjectController** to `myObject1` in the inspector. Messages that have the `id` property set to `myObject1` should be received by the Cube. However messages that do not have the `id` property or a value different than `myObject1` should not be received by the Cube.
