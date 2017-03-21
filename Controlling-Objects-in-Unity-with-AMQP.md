@@ -24,6 +24,8 @@ Before you can use the AMQP library you will need to ensure at least one connect
 
 From Unity's file menu, select: **AMQP → Configuration**
 
+![setup AMQP configuration](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/amqp-client-demo-2.png)
+
 ![AMQP configuration editor](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/amqp-client-demo-3.png)
 
 This tutorial will assume you have the default install of RabbitMQ server installed on your localhost with the default guest/guest admin user installed.
