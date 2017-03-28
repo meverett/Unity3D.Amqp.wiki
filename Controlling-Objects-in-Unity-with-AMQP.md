@@ -199,7 +199,7 @@ These savings aren't infinite, but they do stack up at scale (lots of messages, 
 
 The **AmqpObjectListController** supports batch messaging by checking to see if the incoming message is a JSON array or a single message object. If an array is detected it is deserialized as a list of object update messages and each will be processed at once. If an object is detected it is assumed to be a single update message for a single object.
 
-Try sending publishing a message that will update all 3 cubes in the scene:
+Try publishing a message that will update all 3 cubes in the scene at once:
 
 ```json
 [{ "id":"cube1", "rotX":45 }, { "id":"cube2", "rotY":45 }, { "id":"cube3", "rotZ":45 }]
