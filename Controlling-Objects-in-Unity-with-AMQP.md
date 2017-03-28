@@ -173,7 +173,7 @@ Go back to Unity and verify that the message was received by the correct cube, i
 
 ![send the message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-receive-single.png)
 
-### Batch Messages
+### Batching Messages
 
 With the implementation so far we've made the design more efficient by using a single AMQP subscription and an in-memory ID-to-Unity-object mapping dispatcher for updating objects (**AmqpObjectListController**'s internal implementation).
 
@@ -182,5 +182,31 @@ This is a huge improvement, but we are still only processing individual messages
 First lets consider the penalties we pay when we send a single AMQP message in general and in this setup:
 
 * The custom data we send in a message is wrapped in many more bytes. The AMQP protcol has a "frame" around our data that includes protocol bytes including the AMQP message header, exchange, routing key, metadata, etc. Think of this framing as a size and processing penalty.
-* Further each message is wrapped in a TCP packet which adds a bit more of a size and processing penalty.
-* **AmqpClient** must queue each message it decodes. In its **Update()** loop it safely dequeues the messages and processes them, calling subscription handlers to process the messages.
+* Each message is wrapped in a TCP packet which further adds a bit more of a size and processing penalty.
+* **AmqpClient** must queue each message it decodes. In its **Update()** loop it safely dequeues the messages and dispatches them, calling subscription handlers to process the messages.
+
+These penalties all waste bandwidth and processing time/CPU cycles.
+
+Now think about it as a ratio of **cost paid: (time|memory|bandwidth) / message sent**. You can scale the system better if you can reduce the cost you pay per message sent.
+
+**By packing more than 1 JSON update message in a single AMQP message we improve the cost per message to send OUR messages over AMQP and the network. If we send 10 messages instead of 1 we pay 1/10th the cost for each one of our messages.**
+
+These savings aren't infinite, but they do stack up at scale (lots of messages, very fast time scales, or both).
+
+The **AmqpObjectListController** supports batch messaging by checking to see if the incoming message is a JSON array or a single message object. If an array is detected it is deserialized as a list object update messages and each will be processed at once. If an object is detected it is assumed to be a single update message for a single object.
+
+Try sending publishing a message that will update all 3 cubes in the scene:
+
+```json
+[{ "id":"cube1", "rotX":45 }, { "id":"cube2", "rotY":45 }, { "id":"cube3", "rotZ":45 }]
+```
+
+![send batch message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-send-multi.png)
+
+In Unity you should see a single batch message received in the Debug Console and all 3 cubes should have their rotations changed, each on a different axis.
+
+![receive batch message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-receive-multi.png)
+
+### Conclusion
+
+This technique will allow you to control a larger list of objects in Unity much more efficiently. It will have faster start up times with a single subscription versus a subscription per object. Large lists of updates happening to many objects at once will happen much faster. In cases where having grouped updates all occur on the same frame is necessary, batching messages into a JSON array can maximize processing speed and efficiency. When there are too many messages in a single batch to be processed per frame, the one large batch can be split into smaller batches and individual messages spread out over multiple frames.
