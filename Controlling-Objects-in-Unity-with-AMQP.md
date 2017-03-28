@@ -19,6 +19,10 @@ You will need access to a RabbitMQ server for this tutorial. This tutorial assum
 - [Playing the Scene & Updating the Cube](#playing-the-scene--updating-the-cube)
 - [Going Further](#going-further)
 - [Efficiently Controlling Lists of Objects](#efficiently-controlling-lists-of-objects)
+  - [The Limits of AmqpObjectController](#the-limits-of-amqpobjectcontroller)
+  - [Better List Control with AmqpObjectListController](#better-list-control-with-amqpobjectlistcontroller)
+  - [Batching Messages](#batching-messages)
+  - [Conclusion](#conclusion)
 ## Getting Started
 
 Once you have imported the package into your project, locate the example scene **ObjectControlDemo**:
