@@ -18,7 +18,7 @@ You will need access to a RabbitMQ server for this tutorial. This tutorial assum
 - [Understanding the Message Format](#understanding-the-message-format)
 - [Playing the Scene & Updating the Cube](#playing-the-scene--updating-the-cube)
 - [Going Further](#going-further)
-
+- [Efficiently Controlling Lists of Objects](#efficiently-controlling-lists-of-objects)
 ## Getting Started
 
 Once you have imported the package into your project, locate the example scene **ObjectControlDemo**:
@@ -132,3 +132,55 @@ You can also try setting the **Id Filter** property and setting a matching `id` 
 ```
 
 In Unity, set the **Id Filter** property of the **AmqpObjectController** to `myObject1` in the inspector. Messages that have the `id` property set to `myObject1` should be received by the Cube. However messages that do not have the `id` property or a value different than `myObject1` should not be received by the Cube.
+
+## Efficiently Controlling Lists of Objects
+
+### The Limits of AmqpObjectController
+
+The **AmqpObjectController** is sort of an all-in-one solution to controlling objects in the scene via AMQP. It talks to the **AmqpClient** script and takes care of its own subscriptions and message handling. It ends up being a bit simpler of an implementation and easy to understand.
+
+As a consequence, it is not a very scalable or efficient solution for controlling many objects in the scene. If for each object to control over AMQP you put a copy of the **AmqpObjectController**, they would subscribe individually; one subscription per object. At the very least there is a time involved while you wait for each subscription to be created between the AMQP client and server. Ideally the faster you can be subscribed and start receiving messages, the better. Depending on how you were to configure things it is even possible to send an awful lot of redundant, wasted messages.
+
+### Better List Control with AmqpObjectListController
+
+There is a slightly more complicated solution that will scale much better when controlling many objects. An implementation of some of these designs can be found in the **AmqpObjectListController** example script. There is another demo scene included which demonstrates list control. Find and open the **ObjectListControlDemo** scene.
+
+![locate the list scene](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/locate-list-scene.png)
+
+In the scene locate and click on the object named **AmqpObjectListController**. There will be a script by the same name on it. In this case this script acts similar to **AmqpObjectController** in that it subscribes to the AMQP server and handles messages received from it. However rather than doing anything with the messages itself, it finds the matching object registered by its message ID and routes the message to it individually.
+
+![select the list controller](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/select-list-controller.png)
+
+In the demo scene there are 3 registered objects: *Cube1*, *Cube2*, and *Cube3* (with these AMQP IDs respectively: *cube1*, *cube2*, *cube3*). Select one of the cubes in the scene and look for the **AmqpObjectControlReference** script. This script provides 2 very simple functions to this design. First, it allows you to enter the object's AMQP ID that it will be connected to. Second, it self-registers with the **AmqpObjectListController** script on start. This connects the Unity game object with and its AMQP message ID to the list controller that is handling received messages. An internal look-up table efficiently matches incoming IDs to game objects and updates them all from a single subscription.
+
+![select control objects](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-object-registration.png)
+
+Play the scene and in the Debug Console you should see the registration message for each one of the cubes as they connect to the **AmqpObjectListController**.
+
+If everything looks like it is running correctly go back into your RabbitMQ management console and get ready to send new update messages to the scene. For now, try sending a message that just targets one of the cubes.
+
+```json
+{ "id":"cube2", "rotY":45 }
+```
+
+![prepare message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-send-single-1.png)
+
+Remember to include the correct **routing key**. Publish the message.
+
+![send the message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-send-single-2.png)
+
+Go back to Unity and verify that the message was received by the correct cube, in this case Cube2 in the scene.
+
+![send the message](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/list-receive-single.png)
+
+### Batch Messages
+
+With the implementation so far we've made the design more efficient by using a single AMQP subscription and an in-memory ID-to-Unity-object mapping dispatcher for updating objects (**AmqpObjectListController**'s internal implementation).
+
+This is a huge improvement, but we are still only processing individual messages. What if we had a bunch of object states that we wanted to set all at once? We could send each object update in a single message, one after there other, as fast as possible. That will still probably be pretty fast; possibly even appearing instantaneous in Unity depending on the number of messages and objects. But we can do better.
+
+First lets consider the penalties we pay when we send a single AMQP message in general and in this setup:
+
+* The custom data we send in a message is wrapped in many more bytes. The AMQP protcol has a "frame" around our data that includes protocol bytes including the AMQP message header, exchange, routing key, metadata, etc. Think of this framing as a size and processing penalty.
+* Further each message is wrapped in a TCP packet which adds a bit more of a size and processing penalty.
+* **AmqpClient** must queue each message it decodes. In its **Update()** loop it safely dequeues the messages and processes them, calling subscription handlers to process the messages.
