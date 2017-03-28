@@ -219,4 +219,4 @@ This technique will allow you to control a larger list of objects in Unity much 
 
 ## Don't Forget to Turn Off Debug Logging!
 
-When you are happy with your testing, don't forget to turn off the **Debug Log Messages** inspector property on all instances of **AmqpObjectController** and **AmqpObjectListController** scripts. If you start sending large numbers of messages very quickly logging all of it to the Debug Console can slow performance dramatically, sometimes causing Unity to hang. This property is only intended to use for troubleshooting and debugging.
+When you are happy with your testing, don't forget to turn off the **Debug Log Messages** inspector property on all instances of **AmqpObjectController** and **AmqpObjectListController** scripts. If you start sending large numbers of messages very quickly logging all of it to the Debug Console can slow performance dramatically, sometimes causing Unity to hang. This property is only intended to be used for troubleshooting and debugging!
