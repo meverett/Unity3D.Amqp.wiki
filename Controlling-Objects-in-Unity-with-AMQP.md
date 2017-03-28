@@ -197,7 +197,7 @@ Now think about it as a ratio of **cost paid: (time|memory|bandwidth) / message 
 
 These savings aren't infinite, but they do stack up at scale (lots of messages, very fast time scales, or both).
 
-The **AmqpObjectListController** supports batch messaging by checking to see if the incoming message is a JSON array or a single message object. If an array is detected it is deserialized as a list object update messages and each will be processed at once. If an object is detected it is assumed to be a single update message for a single object.
+The **AmqpObjectListController** supports batch messaging by checking to see if the incoming message is a JSON array or a single message object. If an array is detected it is deserialized as a list of object update messages and each will be processed at once. If an object is detected it is assumed to be a single update message for a single object.
 
 Try sending publishing a message that will update all 3 cubes in the scene:
 
