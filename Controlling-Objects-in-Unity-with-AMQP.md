@@ -23,6 +23,8 @@ You will need access to a RabbitMQ server for this tutorial. This tutorial assum
   - [Better List Control with AmqpObjectListController](#better-list-control-with-amqpobjectlistcontroller)
   - [Batching Messages](#batching-messages)
   - [Conclusion](#conclusion)
+- [Don't Forget to Turn Off Debug Logging!](#dont-forget-to-turn-off-debug-logging)
+
 ## Getting Started
 
 Once you have imported the package into your project, locate the example scene **ObjectControlDemo**:
@@ -214,3 +216,7 @@ In Unity you should see a single batch message received in the Debug Console and
 ### Conclusion
 
 This technique will allow you to control a larger list of objects in Unity much more efficiently. It will have faster start up times with a single subscription versus a subscription per object. Large lists of updates happening to many objects at once will happen much faster. In cases where having grouped updates all occur on the same frame is necessary, batching messages into a JSON array can maximize processing speed and efficiency. When there are too many messages in a single batch to be processed per frame, the one large batch can be split into smaller batches and individual messages spread out over multiple frames.
+
+## Don't Forget to Turn Off Debug Logging!
+
+When you are happy with your testing, don't forget to turn off the **Debug Log Messages** inspector property on all instances of **AmqpObjectController** and **AmqpObjectListController** scripts. If you start sending large numbers of messages very quickly logging all of it to the Debug Console can slow performance dramatically, sometimes causing Unity to hang. This property is only intended to use for troubleshooting and debugging.
