@@ -10,6 +10,15 @@ First you will need to install the Unity3D.Amqp asset package into your project.
 
 You will need access to a RabbitMQ server for this tutorial. This tutorial assumes a local install of RabbitMQ server, but you could also use a hosted version such as [CloudAMQP](https://www.cloudamqp.com/) (who offer a free tier). If you are going to use a hosted service like CloudAMQP then please refer to the [README](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/README.md#quick-start) as it explains some of the differences in port configuration and SSL usage that will differ from this tutorial.
 
+## Table of Contents
+
+- [Getting Started](#getting-started)
+- [Configuring AMQP Connections](#configuring-amqp-connections)
+- [Configuring the Object for Control](#configuring-the-object-for-control)
+- [Understanding the Message Format](#understanding-the-message-format)
+- [Playing the Scene & Updating the Cube](#playing-the-scene--updating-the-cube)
+- [Going Further](#going-further)
+
 ## Getting Started
 
 Once you have imported the package into your project, locate the example scene **ObjectControlDemo**:
