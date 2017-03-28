@@ -147,7 +147,7 @@ As a consequence, it is not a very scalable or efficient solution for controllin
 
 ### Better List Control with AmqpObjectListController
 
-There is a slightly more complicated solution that will scale much better when controlling many objects. An implementation of some of these designs can be found in the **AmqpObjectListController** example script. There is another demo scene included which demonstrates list control. Find and open the **ObjectListControlDemo** scene.
+There is a slightly more complicated solution that will scale much better when controlling many objects. An implementation of some of these designs can be found in the **AmqpObjectListController** example script. There is another demo scene included which shows efficient object list control. Find and open the **ObjectListControlDemo** scene.
 
 ![locate the list scene](https://github.com/CymaticLabs/Unity3D.Amqp/blob/master/docs/img/tutorials/controlling-objects/locate-list-scene.png)
 
