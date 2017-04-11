@@ -4,7 +4,9 @@ This tutorial demonstrates how to use the library to control the Position, Rotat
 
 ### Unity
 
-First you will need to install the Unity3D.Amqp asset package into your project. For more instructions on how to get the asset package and import it into a new project please see the [[Quick Start]] tutorial.
+You will need to have [Unity 3D](https://store.unity.com/download) installed.
+
+Also install the Unity3D.Amqp asset package into your project. For more instructions on how to get the asset package and import it into a new project please see the [[Quick Start]] tutorial.
 
 ### RabbitMQ Server
 
